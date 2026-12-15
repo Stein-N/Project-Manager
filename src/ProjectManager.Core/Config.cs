@@ -84,6 +84,13 @@ public sealed class Config
     /// <summary>Days the log files are kept (today included).</summary>
     public int LogKeepDays => Math.Max(1, Int("logKeepDays", 14));
 
+    public ColorTheme Theme => String("theme").ToLowerInvariant() switch
+    {
+        "light" => ColorTheme.Light,
+        "dark" => ColorTheme.Dark,
+        _ => ColorTheme.System,
+    };
+
     public bool MinimizeToTray => Bool("minimizeToTray", true);
 
     public bool Autostart => Bool("autostart", false);
@@ -107,6 +114,7 @@ public sealed class Config
         Git = Git,
         AutoFetchMinutes = AutoFetchMinutes,
         LogKeepDays = LogKeepDays,
+        Theme = Theme,
         MinimizeToTray = MinimizeToTray,
         Autostart = Autostart,
         CheckUpdates = CheckUpdates,
@@ -124,6 +132,7 @@ public sealed class Config
         SetString("git", s.Git.Trim() == "git" ? "" : s.Git);
         Props["autoFetchMinutes"] = s.AutoFetchMinutes.ToString(CultureInfo.InvariantCulture);
         Props["logKeepDays"] = Math.Max(1, s.LogKeepDays).ToString(CultureInfo.InvariantCulture);
+        SetString("theme", s.Theme == ColorTheme.System ? "" : s.Theme.ToString().ToLowerInvariant());
         Props["minimizeToTray"] = s.MinimizeToTray ? "true" : "false";
         SetAutostart(s.Autostart);
         Props["checkUpdates"] = s.CheckUpdates ? "true" : "false";

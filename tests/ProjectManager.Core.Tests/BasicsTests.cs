@@ -54,15 +54,20 @@ public class ConfigTests
         Assert.Equal("git", c.Git);
         Assert.Equal(10, c.AutoFetchMinutes);
         Assert.True(c.MinimizeToTray);
+        Assert.Equal(ColorTheme.System, c.Theme);
         Assert.Equal(Config.DefaultClaudeModel, c.ClaudeModel);
         var s = c.Settings();
         s.AutoFetchMinutes = 0;
         s.MinimizeToTray = false;
+        s.Theme = ColorTheme.Dark;
         s.ClaudeModel = "opus";
         c.Apply(s);
         Assert.Equal(s, c.Settings());
         // defaults are not written, so a later default change reaches the user
         Assert.False(c.Props.ContainsKey("git"));
+        s.Theme = ColorTheme.System;
+        c.Apply(s);
+        Assert.False(c.Props.ContainsKey("theme"));
     }
 
     [Fact]

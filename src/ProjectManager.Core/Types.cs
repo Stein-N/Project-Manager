@@ -107,6 +107,14 @@ public sealed record ScanResult(List<string> Versions, List<ModProject> Projects
 
 // ---------------------------------------------------------------- settings
 
+/// <summary>Color theme of the app; <see cref="System"/> follows the setting of the desktop.</summary>
+public enum ColorTheme
+{
+    System,
+    Light,
+    Dark,
+}
+
 /// <summary>All settings (config.properties), as edited in the settings dialog.</summary>
 public sealed record Settings
 {
@@ -115,6 +123,7 @@ public sealed record Settings
     public string Git { get; set; } = "";
     public int AutoFetchMinutes { get; set; }
     public int LogKeepDays { get; set; } = 14;
+    public ColorTheme Theme { get; set; }
     public bool MinimizeToTray { get; set; }
     public bool Autostart { get; set; }
     public bool CheckUpdates { get; set; }

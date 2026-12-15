@@ -59,7 +59,7 @@ public sealed partial class Backend
         SettingsSaved?.Invoke();
     });
 
-    /// <summary>The settings were saved (the tray follows "minimize to tray").</summary>
+    /// <summary>The settings were saved (the theme and the tray icon follow them).</summary>
     public event Action? SettingsSaved;
 
     public Task<string?> DetectIntellij() => Run(SystemTools.DetectIntellij);

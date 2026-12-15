@@ -1,4 +1,4 @@
-// The settings: master folder, IntelliJ, Git, tray and start, updates, Claude – and the changelog of the tool.
+// The settings: master folder, IntelliJ, Git, theme, tray and start, updates, Claude – and the changelog of the tool.
 
 using System.Globalization;
 using Avalonia;
@@ -20,6 +20,7 @@ public static class SettingsForm
         var git = new Var<string>(initial.Git);
         var fetch = new Var<string>(initial.AutoFetchMinutes.ToString(CultureInfo.InvariantCulture));
         var logDays = new Var<string>(initial.LogKeepDays.ToString(CultureInfo.InvariantCulture));
+        var theme = new Var<string>(initial.Theme.ToString());
         var tray = new Var<bool>(initial.MinimizeToTray);
         var autostart = new Var<bool>(initial.Autostart);
         var updates = new Var<bool>(initial.CheckUpdates);
@@ -54,6 +55,7 @@ public static class SettingsForm
                 Git = git.Value.Trim(),
                 AutoFetchMinutes = (int)Number(fetch, 10),
                 LogKeepDays = Math.Max(1, (int)Number(logDays, 14)),
+                Theme = Enum.Parse<ColorTheme>(theme.Value),
                 MinimizeToTray = tray.Value,
                 Autostart = autostart.Value,
                 CheckUpdates = updates.Value,
@@ -78,6 +80,12 @@ public static class SettingsForm
             .Row("Git executable", W.Input(git))
             .Row("Auto-fetch every", W.Inline(Num(fetch), W.Muted("minutes (0 = off)"), W.Spacer()))
             .Row("Keep log files", W.Inline(Num(logDays), W.Muted("days (one file per day, older ones are deleted on start)"), W.Spacer()))
+            .Row("Theme", W.Select(theme, () =>
+            [
+                (nameof(ColorTheme.System), "Same as the system"),
+                (nameof(ColorTheme.Light), "Light"),
+                (nameof(ColorTheme.Dark), "Dark"),
+            ]))
             .Row("", W.Check("Minimize to system tray", tray,
                 "The close button hides the window in the tray; without it, the close button exits the Project Manager"))
             .Row("", W.Check("Start minimized with the system", autostart))
@@ -145,7 +153,7 @@ public static class SettingsForm
                             Child = W.Text("installed").Also(t =>
                             {
                                 t.FontSize = 11;
-                                t.Foreground = Res.Brush("Accent");
+                                t.Foreground = Res.Brush("AccentText");
                             }),
                         }
                         : null;

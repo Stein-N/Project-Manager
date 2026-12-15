@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using ProjectManager.Core;
 using ProjectManager.Services;
@@ -38,9 +39,16 @@ public partial class App : Application
             DesktopEntry.Install();
             WindowIcon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://project-manager/Assets/icon.png")));
             Api = new Backend(Config.Load());
+            ActualThemeVariantChanged += (_, _) => ApplyNativeTheme();
+            ApplyTheme();
+            ApplyNativeTheme();
             Store = new Store(Api);
             Api.Scanned += scan => Dispatcher.UIThread.Post(() => UpdateTrayMenu(scan.Projects));
-            Api.SettingsSaved += () => Dispatcher.UIThread.Post(ApplyTraySetting);
+            Api.SettingsSaved += () => Dispatcher.UIThread.Post(() =>
+            {
+                ApplyTheme();
+                ApplyTraySetting();
+            });
             Main = new MainWindow(Store) { Icon = WindowIcon };
             Store.Dialogs.Owner = () => Main;
             // not desktop.MainWindow: Avalonia shows that one at the start, even if the app starts in the tray
@@ -137,6 +145,22 @@ public partial class App : Application
             else _log.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         }
         _log.Show();
+    }
+
+    // ---------------------------------------------------------------- theme
+
+    /// <summary>The theme of the settings; "system" follows the desktop, also while the app is running.</summary>
+    private void ApplyTheme() => RequestedThemeVariant = Api.Config().Theme switch
+    {
+        ColorTheme.Light => ThemeVariant.Light,
+        ColorTheme.Dark => ThemeVariant.Dark,
+        _ => ThemeVariant.Default,
+    };
+
+    /// <summary>The parts drawn by Windows follow the theme of the app.</summary>
+    private void ApplyNativeTheme()
+    {
+        if (OperatingSystem.IsWindows()) WindowsTheme.Apply(ActualThemeVariant == ThemeVariant.Dark);
     }
 
     // ---------------------------------------------------------------- tray

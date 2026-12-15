@@ -2,45 +2,118 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ProjectManager.App"
              Name="MC Mod Project Manager"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Default">
 
-  <!-- IntelliJ New UI (light): colors and sizes modeled after the Int UI kit, like the Rust version -->
+  <!-- IntelliJ New UI: colors and sizes modeled after the Int UI kit, like the Rust version -->
   <Application.Resources>
-    <Color x:Key="BgColor">#ffffff</Color>
-    <SolidColorBrush x:Key="Bg" Color="#ffffff" />
-    <SolidColorBrush x:Key="Panel" Color="#f7f8fa" />
-    <SolidColorBrush x:Key="Border" Color="#ebecf0" />
-    <SolidColorBrush x:Key="BorderStrong" Color="#dfe1e5" />
-    <SolidColorBrush x:Key="ControlBorder" Color="#c9ccd6" />
-    <SolidColorBrush x:Key="Text" Color="#000000" />
-    <SolidColorBrush x:Key="TextSecondary" Color="#6c707e" />
-    <SolidColorBrush x:Key="TextMuted" Color="#818594" />
-    <SolidColorBrush x:Key="TextDisabled" Color="#a8adbd" />
-    <SolidColorBrush x:Key="Accent" Color="#3574f0" />
-    <SolidColorBrush x:Key="AccentHover" Color="#3369d6" />
-    <SolidColorBrush x:Key="AccentPressed" Color="#315fbd" />
-    <SolidColorBrush x:Key="AccentDisabled" Color="#b5cbf8" />
-    <SolidColorBrush x:Key="Selection" Color="#d4e2ff" />
-    <SolidColorBrush x:Key="SelectionInactive" Color="#dfe1e5" />
-    <SolidColorBrush x:Key="Hover" Color="#dfe1e5" />
-    <SolidColorBrush x:Key="RowHover" Color="#0a000000" />
-    <SolidColorBrush x:Key="TreeHover" Color="#ebecf0" />
-    <SolidColorBrush x:Key="Green" Color="#208a3c" />
-    <SolidColorBrush x:Key="GreenBg" Color="#e6f7e9" />
-    <SolidColorBrush x:Key="Red" Color="#db3b4b" />
-    <SolidColorBrush x:Key="RedBg" Color="#fff2f2" />
-    <SolidColorBrush x:Key="Orange" Color="#c27d04" />
-    <SolidColorBrush x:Key="OrangeBg" Color="#fff6de" />
-    <SolidColorBrush x:Key="Purple" Color="#834df0" />
-    <SolidColorBrush x:Key="Link" Color="#2e55a3" />
-    <FontFamily x:Key="Mono">JetBrains Mono, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
-    <CornerRadius x:Key="Radius">4</CornerRadius>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="BgColor">#ffffff</Color>
+          <Color x:Key="PanelColor">#f7f8fa</Color>
+          <Color x:Key="BorderColor">#ebecf0</Color>
+          <Color x:Key="BorderStrongColor">#dfe1e5</Color>
+          <Color x:Key="ControlBorderColor">#c9ccd6</Color>
+          <Color x:Key="ControlBorderHoverColor">#a8adbd</Color>
+          <Color x:Key="TextColor">#000000</Color>
+          <Color x:Key="TextSecondaryColor">#6c707e</Color>
+          <Color x:Key="TextMutedColor">#818594</Color>
+          <Color x:Key="TextDisabledColor">#a8adbd</Color>
+          <Color x:Key="AccentColor">#3574f0</Color>
+          <Color x:Key="AccentHoverColor">#3369d6</Color>
+          <Color x:Key="AccentPressedColor">#315fbd</Color>
+          <Color x:Key="AccentDisabledColor">#b5cbf8</Color>
+          <Color x:Key="AccentTextColor">#3574f0</Color>
+          <Color x:Key="SelectionColor">#d4e2ff</Color>
+          <Color x:Key="SelectionInactiveColor">#dfe1e5</Color>
+          <Color x:Key="HoverColor">#dfe1e5</Color>
+          <Color x:Key="RowHoverColor">#0a000000</Color>
+          <Color x:Key="TreeHoverColor">#ebecf0</Color>
+          <Color x:Key="ListHoverColor">#f5f8fe</Color>
+          <Color x:Key="GreenColor">#208a3c</Color>
+          <Color x:Key="GreenBgColor">#e6f7e9</Color>
+          <Color x:Key="RedColor">#db3b4b</Color>
+          <Color x:Key="RedBgColor">#fff2f2</Color>
+          <Color x:Key="OrangeColor">#c27d04</Color>
+          <Color x:Key="OrangeBgColor">#fff6de</Color>
+          <Color x:Key="PurpleColor">#834df0</Color>
+          <Color x:Key="LinkColor">#2e55a3</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="BgColor">#1e1f22</Color>
+          <Color x:Key="PanelColor">#2b2d30</Color>
+          <Color x:Key="BorderColor">#393b40</Color>
+          <Color x:Key="BorderStrongColor">#43454a</Color>
+          <Color x:Key="ControlBorderColor">#4e5157</Color>
+          <Color x:Key="ControlBorderHoverColor">#6f737a</Color>
+          <Color x:Key="TextColor">#dfe1e5</Color>
+          <Color x:Key="TextSecondaryColor">#9da0a8</Color>
+          <Color x:Key="TextMutedColor">#868a91</Color>
+          <Color x:Key="TextDisabledColor">#6f737a</Color>
+          <Color x:Key="AccentColor">#3574f0</Color>
+          <Color x:Key="AccentHoverColor">#366ace</Color>
+          <Color x:Key="AccentPressedColor">#375fad</Color>
+          <Color x:Key="AccentDisabledColor">#2e436e</Color>
+          <Color x:Key="AccentTextColor">#99bbff</Color>
+          <Color x:Key="SelectionColor">#2e436e</Color>
+          <Color x:Key="SelectionInactiveColor">#43454a</Color>
+          <Color x:Key="HoverColor">#43454a</Color>
+          <Color x:Key="RowHoverColor">#0fffffff</Color>
+          <Color x:Key="TreeHoverColor">#393b40</Color>
+          <Color x:Key="ListHoverColor">#26282e</Color>
+          <Color x:Key="GreenColor">#73bd79</Color>
+          <Color x:Key="GreenBgColor">#253627</Color>
+          <Color x:Key="RedColor">#e37774</Color>
+          <Color x:Key="RedBgColor">#402929</Color>
+          <Color x:Key="OrangeColor">#e0a84a</Color>
+          <Color x:Key="OrangeBgColor">#3d3223</Color>
+          <Color x:Key="PurpleColor">#b189f5</Color>
+          <Color x:Key="LinkColor">#6b9bfa</Color>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- one brush per color: it takes the color of the other theme when the theme changes, so everything painted with
+           it (styles and code, see Res.Brush) follows without being built again -->
+      <SolidColorBrush x:Key="Bg" Color="{DynamicResource BgColor}" />
+      <SolidColorBrush x:Key="Panel" Color="{DynamicResource PanelColor}" />
+      <SolidColorBrush x:Key="Border" Color="{DynamicResource BorderColor}" />
+      <SolidColorBrush x:Key="BorderStrong" Color="{DynamicResource BorderStrongColor}" />
+      <SolidColorBrush x:Key="ControlBorder" Color="{DynamicResource ControlBorderColor}" />
+      <SolidColorBrush x:Key="ControlBorderHover" Color="{DynamicResource ControlBorderHoverColor}" />
+      <SolidColorBrush x:Key="Text" Color="{DynamicResource TextColor}" />
+      <SolidColorBrush x:Key="TextSecondary" Color="{DynamicResource TextSecondaryColor}" />
+      <SolidColorBrush x:Key="TextMuted" Color="{DynamicResource TextMutedColor}" />
+      <SolidColorBrush x:Key="TextDisabled" Color="{DynamicResource TextDisabledColor}" />
+      <SolidColorBrush x:Key="Accent" Color="{DynamicResource AccentColor}" />
+      <SolidColorBrush x:Key="AccentHover" Color="{DynamicResource AccentHoverColor}" />
+      <SolidColorBrush x:Key="AccentPressed" Color="{DynamicResource AccentPressedColor}" />
+      <SolidColorBrush x:Key="AccentDisabled" Color="{DynamicResource AccentDisabledColor}" />
+      <SolidColorBrush x:Key="AccentText" Color="{DynamicResource AccentTextColor}" />
+      <SolidColorBrush x:Key="Selection" Color="{DynamicResource SelectionColor}" />
+      <SolidColorBrush x:Key="SelectionInactive" Color="{DynamicResource SelectionInactiveColor}" />
+      <SolidColorBrush x:Key="Hover" Color="{DynamicResource HoverColor}" />
+      <SolidColorBrush x:Key="RowHover" Color="{DynamicResource RowHoverColor}" />
+      <SolidColorBrush x:Key="TreeHover" Color="{DynamicResource TreeHoverColor}" />
+      <SolidColorBrush x:Key="ListHover" Color="{DynamicResource ListHoverColor}" />
+      <SolidColorBrush x:Key="Green" Color="{DynamicResource GreenColor}" />
+      <SolidColorBrush x:Key="GreenBg" Color="{DynamicResource GreenBgColor}" />
+      <SolidColorBrush x:Key="Red" Color="{DynamicResource RedColor}" />
+      <SolidColorBrush x:Key="RedBg" Color="{DynamicResource RedBgColor}" />
+      <SolidColorBrush x:Key="Orange" Color="{DynamicResource OrangeColor}" />
+      <SolidColorBrush x:Key="OrangeBg" Color="{DynamicResource OrangeBgColor}" />
+      <SolidColorBrush x:Key="Purple" Color="{DynamicResource PurpleColor}" />
+      <SolidColorBrush x:Key="Link" Color="{DynamicResource LinkColor}" />
+      <FontFamily x:Key="Mono">JetBrains Mono, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
+      <CornerRadius x:Key="Radius">4</CornerRadius>
+    </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme DensityStyle="Compact">
       <FluentTheme.Palettes>
         <ColorPaletteResources x:Key="Light" Accent="#3574f0" RegionColor="#ffffff" ErrorText="#db3b4b" />
+        <ColorPaletteResources x:Key="Dark" Accent="#3574f0" RegionColor="#1e1f22" ErrorText="#e37774"
+                               AltHigh="#1e1f22" BaseHigh="#dfe1e5" ChromeMediumLow="#2b2d30" ChromeMedium="#2b2d30" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
@@ -103,7 +176,7 @@
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource Bg}" />
-      <Setter Property="BorderBrush" Value="#a8adbd" />
+      <Setter Property="BorderBrush" Value="{StaticResource ControlBorderHover}" />
       <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
@@ -239,7 +312,7 @@
     </Style>
     <!-- hover comes before selection: the last matching style wins, so a selected row keeps its color under the pointer -->
     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#f5f8fe" />
+      <Setter Property="Background" Value="{StaticResource ListHover}" />
     </Style>
     <!-- the tree sits on the grey sidebar, where the light blue hover above is invisible -->
     <Style Selector="ListBox.tree ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
