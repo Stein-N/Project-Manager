@@ -20,8 +20,9 @@ public sealed class MainWindow : Window
         Title = "MC Mod Project Manager";
         Width = 900;
         Height = 600;
-        MinWidth = 900;
-        MinHeight = 560;
+        // fixed size: no resizing, no maximizing
+        CanResize = false;
+        CanMaximize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         s.Info.Changed += () => Title = $"MC Mod Project Manager {s.Info.Value.Version}".Trim();
         var sidebar = new Border
