@@ -43,7 +43,7 @@ public partial class App : Application
             Api.SettingsSaved += () => Dispatcher.UIThread.Post(ApplyTraySetting);
             Main = new MainWindow(Store) { Icon = WindowIcon };
             Store.Dialogs.Owner = () => Main;
-            desktop.MainWindow = Main;
+            // not desktop.MainWindow: Avalonia shows that one at the start, even if the app starts in the tray
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             // logout / shutdown of the system (session manager): end without asking, Avalonia then closes the windows
             desktop.ShutdownRequested += (_, _) => Release();
