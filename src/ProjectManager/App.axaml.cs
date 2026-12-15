@@ -25,7 +25,7 @@ public partial class App : Application
     public MainWindow? Main { get; private set; }
     public WindowIcon? WindowIcon { get; private set; }
     private LogWindow? _log;
-    private TrayIcon? _tray;
+    private IDisposable? _tray; // WindowsTray, elsewhere Avalonia's TrayIcon
     private bool _exiting;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -149,9 +149,16 @@ public partial class App : Application
         {
             try
             {
-                _tray = new TrayIcon { Icon = WindowIcon, ToolTipText = "MC Mod Project Manager", IsVisible = true };
-                _tray.Clicked += (_, _) => ShowMain();
-                TrayIcon.SetIcons(this, [_tray]);
+                const string toolTip = "MC Mod Project Manager";
+                // Windows: with the native menu of the system
+                if (OperatingSystem.IsWindows()) _tray = new WindowsTray(toolTip, ShowMain);
+                else
+                {
+                    var icon = new TrayIcon { Icon = WindowIcon, ToolTipText = toolTip, IsVisible = true };
+                    icon.Clicked += (_, _) => ShowMain();
+                    TrayIcon.SetIcons(this, [icon]);
+                    _tray = icon;
+                }
                 UpdateTrayMenu(Api.Scan.Projects);
             }
             catch (Exception e)
@@ -162,7 +169,7 @@ public partial class App : Application
         }
         else if (!wanted && _tray is not null)
         {
-            TrayIcon.SetIcons(this, []);
+            if (_tray is TrayIcon) TrayIcon.SetIcons(this, []);
             _tray.Dispose();
             _tray = null;
         }
@@ -172,37 +179,44 @@ public partial class App : Application
     private void UpdateTrayMenu(List<ModProject> projects)
     {
         if (_tray is null) return;
-        var menu = new NativeMenu();
-        var open = new NativeMenuItem("Open Project Manager");
-        open.Click += (_, _) => ShowMain();
-        menu.Add(open);
-        menu.Add(new NativeMenuItemSeparator());
-        if (projects.Count == 0) menu.Add(new NativeMenuItem("No projects") { IsEnabled = false });
+        List<TrayEntry> menu = [new("Open Project Manager", ShowMain), TrayEntry.Separator];
+        if (projects.Count == 0) menu.Add(new TrayEntry("No projects"));
         else
         {
-            menu.Add(new NativeMenuItem("Open in IntelliJ:") { IsEnabled = false });
-            foreach (var v in projects.Select(p => p.McVersion).Distinct())
+            menu.Add(new TrayEntry("Open in IntelliJ:"));
+            foreach (var version in projects.GroupBy(p => p.McVersion))
             {
-                var sub = new NativeMenu();
-                foreach (var p in projects.Where(p => p.McVersion == v))
-                {
-                    var item = new NativeMenuItem(p.Branch is { } b ? $"{p.Name}  [{b}]" : p.Name);
-                    var path = p.Path;
-                    item.Click += (_, _) => React.Spawn(() => Api.OpenInIde(path));
-                    sub.Add(item);
-                }
-                menu.Add(new NativeMenuItem($"Minecraft {v}") { Menu = sub });
+                var sub = version.Select(p => new TrayEntry(p.Branch is { } b ? $"{p.Name}  [{b}]" : p.Name,
+                    () => React.Spawn(() => Api.OpenInIde(p.Path))));
+                menu.Add(new TrayEntry($"Minecraft {version.Key}", Sub: sub.ToList()));
             }
         }
-        menu.Add(new NativeMenuItemSeparator());
-        var exit = new NativeMenuItem("Exit");
-        exit.Click += (_, _) =>
+        menu.Add(TrayEntry.Separator);
+        menu.Add(new TrayEntry("Exit", () =>
         {
             ShowMain();
             Exit();
-        };
-        menu.Add(exit);
-        _tray.Menu = menu;
+        }));
+        if (OperatingSystem.IsWindows() && _tray is WindowsTray windows) windows.Menu = menu;
+        else if (_tray is TrayIcon icon) icon.Menu = ToNativeMenu(menu);
+    }
+
+    private static NativeMenu ToNativeMenu(List<TrayEntry> entries)
+    {
+        var menu = new NativeMenu();
+        foreach (var entry in entries)
+        {
+            if (entry == TrayEntry.Separator)
+            {
+                menu.Add(new NativeMenuItemSeparator());
+                continue;
+            }
+            var item = new NativeMenuItem(entry.Text) { IsEnabled = entry.Enabled };
+            if (entry.Sub is { } sub) item.Menu = ToNativeMenu(sub);
+            if (entry.Run is { } run) item.Click += (_, _) => run();
+            menu.Add(item);
+        }
+        return menu;
     }
 
     // ---------------------------------------------------------------- auto-fetch
