@@ -71,6 +71,18 @@ public class ConfigTests
     }
 
     [Fact]
+    public void CollapsedVersionsSurviveSavingTheSettings()
+    {
+        var c = new Config();
+        Assert.Empty(c.CollapsedVersions);
+        c.SetCollapsedVersions(["1.21.1", "1.20.1, old"]);
+        c.Apply(c.Settings());
+        Assert.Equal(["1.20.1, old", "1.21.1"], c.CollapsedVersions);
+        c.SetCollapsedVersions([]);
+        Assert.False(c.Props.ContainsKey("collapsedVersions"));
+    }
+
+    [Fact]
     public void SavingDropsSettingsOfRemovedFeatures()
     {
         var c = new Config();

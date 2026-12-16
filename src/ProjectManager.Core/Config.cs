@@ -105,6 +105,11 @@ public sealed class Config
 
     public double ClaudeMaxBudgetUsd => Math.Max(0, Double("claudeMaxBudgetUsd", 1.0));
 
+    /// <summary>Version folders collapsed in the project tree; separated by "/", which no folder name contains.</summary>
+    public IReadOnlyCollection<string> CollapsedVersions => String("collapsedVersions").Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+    public void SetCollapsedVersions(IEnumerable<string> versions) =>
+        SetString("collapsedVersions", string.Join('/', versions.Order(StringComparer.Ordinal)));
 
     /// <summary>All settings at once (settings dialog).</summary>
     public Settings Settings() => new()

@@ -89,6 +89,10 @@ public sealed partial class Backend
 
     public Task SkipVersion(string version) => Run(() => UpdateConfig(c => c.SetSkippedVersion(version)));
 
+    /// <summary>Saves the collapsed version folders; <paramref name="current"/> is read while saving, so the last change wins.</summary>
+    public Task SaveCollapsedVersions(Func<IEnumerable<string>> current) =>
+        Run(() => UpdateConfig(c => c.SetCollapsedVersions(current())));
+
     public Task<List<ChangelogEntry>> Changelog() => Run(Update.Changelog);
 
     /// <summary>

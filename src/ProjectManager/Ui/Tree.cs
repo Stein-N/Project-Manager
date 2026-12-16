@@ -1,11 +1,13 @@
-// The project tree: master folder → version folders → projects, with a context menu.
+// The project tree: master folder → version folders (collapsible) → projects, with a context menu.
 
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ProjectManager.Core;
 
@@ -20,9 +22,28 @@ public static class Tree
         var list = new ListBox { SelectionMode = SelectionMode.Single, Focusable = true }.Classes("tree");
         var rows = new List<Row>();
         var updating = false;
+        string Filter() => s.Filter.Value.Trim().ToLowerInvariant();
+        // a filter shows its matches in collapsed folders too
+        bool IsCollapsed(string version) => Filter().Length == 0 && s.Collapsed.Value.Contains(version);
+        void SetCollapsed(string version, bool collapsed)
+        {
+            if (Filter().Length > 0) return;
+            // nothing to collapse in an empty folder
+            if (collapsed && s.ScanResult.Value.Projects.All(x => x.McVersion != version)) return;
+            // the selection moves to the folder when its project disappears
+            if (collapsed && s.Selected.Value is Selection.Project p && s.Project(p.Path)?.McVersion == version)
+                s.Selected.Value = new Selection.Version(version);
+            s.SetCollapsed(version, collapsed);
+        }
+        // a project selected elsewhere (link, new project) must not stay hidden in a collapsed folder
+        void Reveal()
+        {
+            if (s.Selected.Value is Selection.Project p && s.Project(p.Path) is { } project) SetCollapsed(project.McVersion, false);
+        }
         void Build()
         {
-            var filter = s.Filter.Value.Trim().ToLowerInvariant();
+            var focused = list.IsKeyboardFocusWithin;
+            var filter = Filter();
             var sc = s.ScanResult.Value;
             rows.Clear();
             var rootName = s.Master is { } m ? Util.FileName(m) : "No master folder selected";
@@ -33,13 +54,16 @@ public static class Tree
                 var shown = all.Where(p => filter.Length == 0 || p.Name.ToLowerInvariant().Contains(filter) ||
                                            (p.Branch?.ToLowerInvariant().Contains(filter) ?? false)).ToList();
                 if (filter.Length > 0 && shown.Count == 0 && !v.ToLowerInvariant().Contains(filter)) continue;
-                rows.Add(new Row(new Selection.Version(v), VersionRow(v, all.Count)));
+                rows.Add(new Row(new Selection.Version(v), VersionRow(v, all.Count, IsCollapsed(v), () => SetCollapsed(v, !IsCollapsed(v)))));
+                if (IsCollapsed(v)) continue;
                 foreach (var p in shown) rows.Add(new Row(new Selection.Project(p.Path), ProjectRow(s, p)));
             }
             updating = true;
             list.ItemsSource = rows.Select(r => r.View).ToList();
             Select();
             updating = false;
+            // the focused row was replaced: keep the keyboard in the tree
+            if (focused) Dispatcher.UIThread.Post(() => list.ContainerFromIndex(list.SelectedIndex)?.Focus(), DispatcherPriority.Loaded);
         }
         void Select()
         {
@@ -53,13 +77,36 @@ public static class Tree
             if (updating || list.SelectedIndex < 0 || list.SelectedIndex >= rows.Count) return;
             s.Selected.Value = rows[list.SelectedIndex].Target;
         };
+        int RowOf(object? source) =>
+            (source as Control)?.FindAncestorOfType<ListBoxItem>(true) is { } item ? list.IndexFromContainer(item) : -1;
+        // ← collapses the folder or goes from a project to its folder, → expands the folder
+        list.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.KeyModifiers != KeyModifiers.None || e.Key is not (Key.Left or Key.Right)) return;
+            switch (s.Selected.Value)
+            {
+                case Selection.Version v:
+                    SetCollapsed(v.Name, e.Key == Key.Left);
+                    e.Handled = true;
+                    break;
+                case Selection.Project p when e.Key == Key.Left && s.Project(p.Path) is { } project:
+                    s.Selected.Value = new Selection.Version(project.McVersion);
+                    list.ContainerFromIndex(list.SelectedIndex)?.Focus();
+                    e.Handled = true;
+                    break;
+            }
+        }, RoutingStrategies.Tunnel);
         list.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && s.Selected.Value is Selection.Project p) React.Spawn(() => Actions.OpenIde(s, p.Path));
         };
-        list.DoubleTapped += (_, _) =>
+        list.DoubleTapped += (_, e) =>
         {
-            if (s.Selected.Value is Selection.Project p) React.Spawn(() => Actions.OpenIde(s, p.Path));
+            // two quick clicks on the arrow already toggled twice
+            if ((e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().Any(b => b.Name == ArrowName) == true) return;
+            var index = RowOf(e.Source);
+            if (index >= 0 && index < rows.Count && rows[index].Target is Selection.Version v) SetCollapsed(v.Name, !IsCollapsed(v.Name));
+            else if (s.Selected.Value is Selection.Project p) React.Spawn(() => Actions.OpenIde(s, p.Path));
         };
         list.ContextRequested += (_, e) =>
         {
@@ -72,7 +119,8 @@ public static class Tree
             menu.Open(item);
             e.Handled = true;
         };
-        list.Watch(Build, s.ScanResult, s.Filter, s.Settings);
+        list.Watch(Reveal, s.Selected, s.ScanResult, s.Filter);
+        list.Watch(Build, s.ScanResult, s.Filter, s.Settings, s.Collapsed);
         list.Watch(Select, s.Selected);
         return list;
     }
@@ -91,11 +139,26 @@ public static class Tree
         return row;
     }
 
-    private static Control VersionRow(string version, int total)
+    private const string ArrowName = "Arrow";
+
+    private static Control VersionRow(string version, int total, bool collapsed, Action toggle)
     {
+        var arrow = new Border
+        {
+            Name = ArrowName, Width = 16, Height = 26, Background = Brushes.Transparent,
+            Child = total == 0 ? null : Icons.Icon(collapsed ? "chevronRight" : "chevronDown"),
+        };
+        // handled, so the click does not select the folder too
+        arrow.PointerPressed += (_, e) =>
+        {
+            if (total == 0 || !e.GetCurrentPoint(arrow).Properties.IsLeftButtonPressed) return;
+            e.Handled = true;
+            toggle();
+        };
+        var folder = Icons.Icon("folder").Margin(-6, 0, 0, 0); // right beside the arrow
         var name = W.Text(version);
         name.FontWeight = FontWeight.SemiBold;
-        return RowPanel(16, Icons.Icon("folder"), name, W.Grow(W.Muted(total.ToString())));
+        return RowPanel(0, arrow, folder, name, W.Grow(W.Muted(total.ToString())));
     }
 
     private static Control ProjectRow(Store s, ModProject p)

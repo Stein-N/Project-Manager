@@ -22,6 +22,8 @@ public sealed class Store
     public Var<ScanResult> ScanResult { get; } = new(Core.ScanResult.Empty);
     public Var<Selection> Selected { get; } = new(new Selection.Root());
     public Var<string> Filter { get; } = new("");
+    /// <summary>Version folders collapsed in the tree (kept in the settings file); change it with <see cref="SetCollapsed"/>.</summary>
+    public Var<IReadOnlySet<string>> Collapsed { get; }
     /// <summary>Title of the selected project tab, kept when another project is selected.</summary>
     public Var<string> Tab { get; } = new("Overview");
     /// <summary>Labels of the running background work (status bar).</summary>
@@ -44,6 +46,7 @@ public sealed class Store
     public Store(Backend api)
     {
         Api = api;
+        Collapsed = new Var<IReadOnlySet<string>>(api.Config().CollapsedVersions.ToHashSet());
         api.LogAdded += _ => Ui(() => LogUnread.Value = true);
         api.RescanRequested += () => Ui(() =>
         {
@@ -101,6 +104,17 @@ public sealed class Store
     public List<string> Versions() => ScanResult.Value.Versions;
 
     public string? Master => Settings.Value.Master;
+
+    /// <summary>Collapses or expands a version folder in the tree and remembers it.</summary>
+    public void SetCollapsed(string version, bool collapsed)
+    {
+        if (Collapsed.Value.Contains(version) == collapsed) return;
+        var set = Collapsed.Value.ToHashSet();
+        if (collapsed) set.Add(version);
+        else set.Remove(version);
+        Collapsed.Value = set;
+        React.Spawn(() => Api.SaveCollapsedVersions(() => Collapsed.Value));
+    }
 
     /// <summary>Rescans the projects; the selection stays if it still exists.</summary>
     public void Refresh() => React.Spawn(Rescan);

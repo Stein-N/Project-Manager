@@ -8,4 +8,5 @@ Source: https://github.com/JetBrains/intellij-community
 Some files were renamed (e.g. general/download.svg -> clone.svg, toolwindows/vcs.svg -> branch.svg);
 their content is unchanged. For the dark theme the app replaces their colors when it loads them (Ui/Icons.cs).
 
-log.svg is not from the IntelliJ Platform; it is a simple icon made for this project in the same style.
+log.svg, chevronDown.svg and chevronRight.svg are not from the IntelliJ Platform; they are simple icons made for this
+project in the same style.
